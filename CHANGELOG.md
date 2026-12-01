@@ -4,6 +4,16 @@ Vivid Worlds: OG starts from Wilds of Hoenn's code (its Game Boy port) with piec
 Kanto Revival; `docs/PROVENANCE.md` records where each part comes from. Its history begins
 here.
 
+## Unreleased
+
+### Fixed
+
+- **Talking to your partner after a soft reset in battle:** soft resetting in the middle of a
+  battle left the mod thinking a battle was still going until you restarted the game. Talking
+  to your partner then got stuck on its first message (the Pet / Play / Talk menu never
+  opened), and walking into a wild Pokémon or sending out the Battler did nothing. Loading a
+  save now clears it (reported in #1).
+
 ## 1.1.2 — 2026-11-23
 
 ### Fixed

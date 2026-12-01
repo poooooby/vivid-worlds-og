@@ -450,6 +450,9 @@ return function(mod)
   -- different save/checkpoint becomes current.
   for _, eventName in ipairs({ "save.loaded", "save.created", "checkpoint.restored" }) do
     mod.events:on(eventName, function()
+      -- a soft reset mid-battle never sends battle.ended: no save loads during a battle, so
+      -- the flag goes here, or talk (its tick), the Battler and wild battles stay off (issue #1)
+      pcall(function() EnginePatch.noteBattle(false) end)
       pcall(function() followerInteraction:onSaveChanged() end)
       if gbFriendship then pcall(function() gbFriendship:reset() end) end
       pcall(function() companion:reset() end)
