@@ -4,6 +4,18 @@ Vivid Worlds: OG starts from Wilds of Hoenn's code (its Game Boy port) with piec
 Kanto Revival; `docs/PROVENANCE.md` records where each part comes from. Its history begins
 here.
 
+## 1.2.0 — 2026-12-09
+
+### Added
+
+- **Overworld sprites for forms a Pokémon changes into:** a partner that has taken another form
+  walks behind you looking like that form, normal and shiny, instead of its base. They show
+  once WoobleDex's form changes are out. Covered: Arceus's and
+  Silvally's 17 types, Genesect's four Drives, Keldeo's Resolute Form, Burmy's Sandy and Trash
+  Cloaks, Deerling's and Sawsbuck's seasons, Furfrou's nine trims, Meloetta's Pirouette Forme,
+  Minior's core, Hangry Morpeko and Hero Palafin. A form with no overworld art of its own keeps
+  its base's look.
+
 ## 1.1.3 — 2026-12-01
 
 ### Fixed
