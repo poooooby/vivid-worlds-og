@@ -51,6 +51,7 @@ return function(mod)
   local HdField = V.require("hd_field")
   local OptionsPage = V.require("options_page")
   local EnginePatch = V.require("engine_patch")
+  EnginePatch.content = mod.content -- the game's data through its registries (Gen 2's emote bubbles)
   local SpriteAtlas = V.require("sprite_atlas")
   local SpawnFilters = V.require("spawn_filters")
   local SpawnManager = V.require("spawn_manager")
@@ -85,10 +86,16 @@ return function(mod)
       local okGet, have = pcall(sprites.get, sprites, "SPRITE_PIKACHU")
       if okGet and have then return end
       local okRed, red = pcall(sprites.get, sprites, "SPRITE_RED")
+      local image = okRed and type(red) == "table" and red.image or nil
+      if not image then
+        -- the player's sheet through this game's dataset view (never a bare cache path: MK301)
+        local version = EnginePatch.versionId()
+        local view = version and mod.datasets and mod.datasets:open(version)
+        image = view and view.assets:path("assets/generated/sprites/red.png")
+      end
+      if not image then return end
       sprites:register("SPRITE_PIKACHU", {
-        id = "SPRITE_PIKACHU",
-        image = okRed and type(red) == "table" and red.image or "assets/generated/sprites/red.png",
-        frames = 6, walker = true,
+        id = "SPRITE_PIKACHU", image = image, frames = 6, walker = true,
       })
     end)
   end

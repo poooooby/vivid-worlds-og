@@ -54,6 +54,27 @@ function EngineGb.generation()
   return nil
 end
 
+--- The running game's version id ("red", "crystal" ...), else nil: what mod.datasets:open takes.
+function EngineGb.versionId()
+  local GV = loadModule("src.core.GameVersion")
+  if not (GV and type(GV.get) == "function") then return nil end
+  local ok, id = pcall(GV.get)
+  return ok and type(id) == "string" and id or nil
+end
+
+--- main.lua's mod.content: the registries the mod reads the game's data through (never a
+--- data/generated path: modkit lint MK301).
+EngineGb.content = nil
+
+--- One record of the running game's content registry `name` (a detached copy), or nil.
+function EngineGb.contentGet(name, id)
+  local c = EngineGb.content
+  local reg = type(c) == "table" and c[name] or nil
+  if not (reg and reg.get) then return nil end
+  local ok, value = pcall(reg.get, reg, id)
+  return ok and value or nil
+end
+
 local adapters = {}
 --- The running generation's adapter (lib/gb/gen1.lua | lib/gb/gen2.lua), or nil.
 function EngineGb.adapter()
@@ -1516,7 +1537,8 @@ function EngineGb.fieldEffectSheet(name)
   if name == "exclamation_question_mark" then fn = a.emoteSheet
   elseif name == "ground_impact_dust" then fn = a.dustSheet end
   if not fn then return nil end
-  local ok, sheet = pcall(fn, EngineGb._world)
+  -- (Gen 2's bubbles are the field registry's "emotes" paths; Gen 1 reads its own sheet)
+  local ok, sheet = pcall(fn, EngineGb._world, EngineGb.contentGet("field", "emotes"))
   return ok and sheet or nil
 end
 

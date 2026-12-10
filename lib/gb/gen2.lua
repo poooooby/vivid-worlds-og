@@ -494,15 +494,19 @@ local EMOTES = { { "shock", "exclaim" }, { "question", "question" }, { "happy", 
 --- Gold's own showemote bubbles (menu_gfx.lua emotes, the art World:showEmote draws) as the
 --- sheet shape the mod reads: `quads` frame 0 SHOCK and frame 1 QUESTION (lib/wild_emote.lua),
 --- `named` all eight by name (lib/emote_art.lua). Shaded the way World:drawEmote colours them
---- (PAL_OW_EMOTE's silver row: white, white, RGB 13,13,13, black). Built once.
+--- (PAL_OW_EMOTE's silver row: white, white, RGB 13,13,13, black). Built once. `emotes` is the
+--- field registry's "emotes" record (image paths by name: mod.content.field:get("emotes"));
+--- without it, the same table off the live game's data (World:loadMenuGfx read it at boot).
 local emoteSheet
-function Gen2.emoteSheet(world)
+function Gen2.emoteSheet(world, emotes)
   if emoteSheet ~= nil then return emoteSheet or nil end
   if not (world and love and love.graphics and love.image and love.image.newImageData) then return nil end
   local Assets = load("src.render.Assets")
-  local okT, gfx = false, nil
-  if world.dataTable then okT, gfx = pcall(world.dataTable, world, "gen2MenuGfx", "data/generated/menu_gfx.lua") end
-  local emotes = okT and type(gfx) == "table" and gfx.emotes or nil
+  if type(emotes) ~= "table" then
+    local data = world.game and world.game.data
+    local field = type(data) == "table" and data.field or nil
+    emotes = type(field) == "table" and field.emotes or nil
+  end
   if not (Assets and Assets.imageData and emotes and emotes.shock and emotes.question) then
     emoteSheet = false
     return nil
