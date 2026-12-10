@@ -4,6 +4,14 @@ Vivid Worlds: OG starts from Wilds of Hoenn's code (its Game Boy port) with piec
 Kanto Revival; `docs/PROVENANCE.md` records where each part comes from. Its history begins
 here.
 
+## 1.3.1 — 2026-12-10
+
+### Changed
+
+- **Passes the mod index's checks:** the mod no longer points at the game's imported files
+  directly. Gold, Silver and Crystal's emote bubbles and the follower's stand-in sprite are read
+  through the engine's own data and dataset API instead. Nothing changes in game.
+
 ## 1.3.0 — 2026-12-09
 
 ### Added
