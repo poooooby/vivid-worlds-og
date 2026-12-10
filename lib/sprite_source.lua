@@ -29,7 +29,8 @@
 -- Either way, a species with no genuine shiny source art falls back to
 -- its own normal sheet -- never a guessed palette recolor.
 --
--- MAX_DEX is 1025 (Wilds' own full National Dex coverage), not Gen 3's
+-- MAX_DEX is 1034: Wilds' own full National Dex coverage (1025) plus WoobleDex's Generation X
+-- starters (#1026-1034, art from tools/gen10_art.py), not Gen 3's
 -- native 386 -- a dex-expansion mod for Gen 3 (gen1recomp's
 -- `national_dex_gen3`) can put species beyond 386 in a real RSE save, and
 -- nationalFor()/speciesForNational() make no 386 assumption either, so
@@ -60,7 +61,7 @@ local TRUE_SIZE18_REL = "assets/wilds_generated/true_size18"
 -- SpriteRenderer order (tools/copy_wilds_assets.py copies them in as <key>-<variant>.png)
 local GSC_REL = "assets/wilds_generated/gsc"
 SpriteSource.GSC_REL = GSC_REL
-local MAX_DEX = 1025
+local MAX_DEX = 1034
 
 SpriteSource.STYLE_POKEMMO = "pokemmo"
 SpriteSource.STYLE_FOLLOWERS = "followers" -- Poke Followers / GSC, HGSS where it has no art
@@ -101,7 +102,7 @@ end
 
 local function validKey(key)
   local base = SpriteSource.baseOf(key)
-  return base ~= nil and base >= 1 and base <= 1025
+  return base ~= nil and base >= 1 and base <= MAX_DEX
 end
 
 local function fileExists(mod, rel)
@@ -178,7 +179,7 @@ end
 
 --- The path this mod actually draws for (dex, shiny, style,
 --- presentation): shiny art when it exists and shiny was asked for, the
---- normal sheet otherwise. Never nil for a dex 1..1025 with the asset
+--- normal sheet otherwise. Never nil for a dex 1..1034 with the asset
 --- copy present (water falls through water -> water -> land, see
 --- pokemmoPath).
 function SpriteSource.pathFor(mod, dex, shiny, style, presentation)

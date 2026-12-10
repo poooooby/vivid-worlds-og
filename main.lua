@@ -102,7 +102,7 @@ return function(mod)
   mod.log:info("[vivid_worlds_og] sprite atlas: %s", atlasOk and "installed" or tostring(atlasReason))
 
   mod.exports = mod.exports or {}
-  mod.exports.version = "1.2.0"
+  mod.exports.version = "1.3.0"
   mod.exports.engineReady = false
   mod.exports.spriteAtlas = SpriteAtlas
   mod.exports.enginePatch = EnginePatch

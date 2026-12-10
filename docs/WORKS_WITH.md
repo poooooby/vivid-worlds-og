@@ -4,6 +4,9 @@
 
 - [Modern Spawns](https://github.com/poooooby/g1r_modern_spawns): its generated encounter tables,
   its rare legendaries and its shiny chains fill the overworld too.
+- [WoobleDex](https://github.com/poooooby/national_dex_gen3): its Generation X starters
+  (Browt, Pombon, Gecqua and their evolutions) have overworld sprites, normal and shiny, as wild
+  Pokémon (with Modern Spawns' GENERATION X option on) and as your partner.
 - [WoobleView](https://github.com/poooooby/gen3-hd-sprites) with its **Field HD** on: your partner
   and the wild Pokémon are drawn sharp at your screen's resolution, glide smoothly between
   pixels and stand at their species' true sizes (**Species Sizes**). In Red, Blue and Yellow

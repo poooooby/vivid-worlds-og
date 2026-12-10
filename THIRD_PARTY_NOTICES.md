@@ -87,6 +87,20 @@ the complete, authoritative credit list for this art.
   sheet, enlarges it (nearest neighbour) to Zygarde 50%'s size and draws the swimming sheet's foam
   line.
 
+- **WoobleDex's Generation X starters (#1026-1034)** -- drawn by `tools/gen10_art.py` from a
+  reference folder (not in this repo), as in Vivid Worlds:
+  - Browt, Pombon and Gecqua's overworld sheets by **TOBALCR**
+    (<https://www.deviantart.com/tobalcr>), halved to this mod's cell size.
+  - Brumpeak, Bushawk, Bonshin, Baronguard, Tailash and Shengong: direction stills generated
+    with Sprite Fusion (<https://www.spritefusion.com>) from the battle sprites
+    [WoobleSpritePack](https://github.com/poooooby/g9-battle-sprites-gen3) uses, shrunk and
+    outlined here. Designs from fan art by **sbg1990** (<https://www.deviantart.com/sbg1990>;
+    the Browt and Gecqua lines) and **Nooklaus** (<https://www.deviantart.com/nooklaus>; the
+    Pombon line); Browt's and Pombon's battle sprites by **BluebirdDxD**
+    (<https://www.deviantart.com/bluebirddxd>).
+  - Shinies recoloured as WoobleSpritePack's are, after Torchic's, Charmander's and Quaxly's.
+  They have no GSC sheet: the GSC style draws them in HGSS.
+
 ## Poke Followers / GSC sprites
 
 The Sprite Style option's **GSC** sheets under `assets/wilds_generated/gsc/` are a read-only

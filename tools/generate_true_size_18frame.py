@@ -688,6 +688,10 @@ MANUAL_OVERRIDES: dict[tuple[str, int], tuple[int, int, int]] = {
     # running only -- forcing that same (1, 3, 2) mapping onto "up" fixes
     # it to match.
     ("hgss", 6): (1, 3, 2),
+    # WoobleDex's Generation X evolutions (tools/gen10_art.py): columns 1 / 2 are its walk
+    # (a step up, leaning left / right), 3 the run base -- fixed by construction, never guessed
+    # (Baronguard's back view auto-detected another pairing).
+    **{("hgss", dex): (1, 2, 3) for dex in (1027, 1028, 1030, 1031, 1033, 1034)},
 }
 
 
@@ -723,6 +727,13 @@ def main() -> int:
     if unknown:
         print(f"unknown kind(s): {unknown}; known: {KINDS}", file=sys.stderr)
         return 2
+
+    # WoobleDex's Generation X (#1026-1034) has no Wilds of Kanto art: its raw grids are drawn
+    # here first, from the reference folder (tools/gen10_art.py; nothing without it)
+    if "hgss" in kinds and not args.report:
+        import gen10_art
+        if gen10_art.write():
+            print("Generation X: raw grids written (tools/gen10_art.py)")
 
     cli_overrides = parse_overrides(args.species_override)
     species_filter = None

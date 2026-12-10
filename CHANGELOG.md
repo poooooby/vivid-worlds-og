@@ -4,6 +4,15 @@ Vivid Worlds: OG starts from Wilds of Hoenn's code (its Game Boy port) with piec
 Kanto Revival; `docs/PROVENANCE.md` records where each part comes from. Its history begins
 here.
 
+## 1.3.0 — 2026-12-09
+
+### Added
+
+- **WoobleDex's Generation X starters** in the overworld: Browt, Pombon and Gecqua with their
+  evolutions (Brumpeak, Bushawk, Bonshin, Baronguard, Tailash and Shengong), normal and shiny, as
+  wild Pokémon and as your partner (the GSC style draws them in HGSS). They appear in the wild
+  with Modern Spawns' GENERATION X option on (WoobleDex v1.23.0+, Modern Spawns 0.21.0+).
+
 ## 1.2.0 — 2026-12-09
 
 ### Added

@@ -14,6 +14,9 @@
   **Pokekoks**, **boonzeet**, **Proyecto**, **Axel-Comics**, **BlueEmerald**, **Pokets3**,
   **Fokkos92** and **Egg3ggEgg**: GSC sprites for Ferroseed, Ferrothorn, Genesect, Xerneas, Yveltal, Zygarde, Melmetal, Polteageist, Arctozolt, Dracovish,
   Sneasler, Kingambit, the Frigibax line, Alolan Ninetales and Bloodmoon Ursaluna.
+- **TOBALCR**: Browt, Pombon and Gecqua's overworld sprites; their evolutions are drawn from
+  Sprite Fusion stills of fan designs by **sbg1990** and **Nooklaus** (WoobleDex's Generation X
+  starters; full list in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)).
 - **Nuclear-Blizzard**: the Pokémon Tower ghost.
 - [masterwebx](https://github.com/masterwebx): the
   [Shiny Pokemon](https://github.com/masterwebx/gen1recomp-shiny-pokemon) mod, whose shiny rate and
