@@ -5,10 +5,11 @@
 -- (lib/follower_interaction.lua through EnginePatch.setFriendship), and walking with a
 -- lead raises it slowly (onStep, +1 every STEP_EVERY steps, the Gen 2 pace).
 --
--- Yellow's starter Pikachu is special: the game has a REAL happiness byte
--- (save.pikachuHappiness, seeded 90) driving its faces, so for a PIKACHU while that
+-- Yellow's partner is special: the game has a REAL happiness byte
+-- (save.pikachuHappiness, seeded 90) driving its faces, so for the partner while that
 -- byte exists, reads and writes go straight to it -- the mod never shadows the game's
--- own stat.
+-- own stat. The partner is the starter Pikachu, or the species a mod picks through the
+-- engine's `partner.species` hook (main.lua hands in EnginePatch.isYellowPartner).
 --
 -- valueOf also mirrors the value onto the live mon table (`mon.happiness`), which is
 -- the field lib/mon_mood.lua reads, so moods and portraits need no special casing.
@@ -21,11 +22,13 @@ GbFriendship.STEP_EVERY = 256
 local KEY = "gb_friendship"
 local MAX = 255
 
-function GbFriendship.new(mod, saveFor)
+function GbFriendship.new(mod, saveFor, isPartner)
   return setmetatable({
     mod = mod,
     -- saveFor() -> the game's save table (Yellow's pikachuHappiness lives there)
     saveFor = saveFor,
+    -- isPartner(save, mon) -> is it Yellow's partner? (default: any PIKACHU)
+    isPartner = isPartner,
     store = nil, steps = 0,
   }, GbFriendship)
 end
@@ -45,12 +48,18 @@ function GbFriendship.keyOf(mon)
   return "OT" .. tostring(math.floor(tonumber(mon.otId) or 0) % 65536) .. ":" .. string.format("%04x", dv % 65536)
 end
 
--- Yellow's own happiness byte stands in for its starter Pikachu
+-- Yellow's own happiness byte stands in for its partner
 local function yellowSave(self, mon)
-  if type(mon) ~= "table" or mon.species ~= "PIKACHU" then return nil end
+  if type(mon) ~= "table" then return nil end
   local save = self.saveFor and self.saveFor()
-  if type(save) == "table" and tonumber(save.pikachuHappiness) then return save end
-  return nil
+  if not (type(save) == "table" and tonumber(save.pikachuHappiness)) then return nil end
+  if self.isPartner then
+    local ok, yes = pcall(self.isPartner, save, mon)
+    if not (ok and yes == true) then return nil end
+  elseif mon.species ~= "PIKACHU" then
+    return nil
+  end
+  return save
 end
 
 function GbFriendship:_load()

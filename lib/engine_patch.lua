@@ -1336,6 +1336,11 @@ local function adapterCall(name, ...)
   return r1, r2, r3, r4
 end
 
+--- Yellow's partner (lib/gb/gen1.lua isYellowPartner): false on every other game.
+function EngineGb.isYellowPartner(save, mon)
+  return adapterCall("isYellowPartner", save, mon) == true
+end
+
 -- the message / menu calls hand the adapter the live world first (Gen 2 finds its game there)
 function EngineGb.isMessageOpen() return adapterCall("isMessageOpen", EngineGb._world) == true end
 function EngineGb.showMessage(text, opts) return adapterCall("showMessage", EngineGb._world, text, opts) == true end

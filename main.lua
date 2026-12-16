@@ -442,14 +442,14 @@ return function(mod)
 
   -- Gen 2 keeps a real happiness byte (lib/gb/gen2.lua friendshipOf). Gen 1 keeps no friendship
   -- stat: the mod keeps its own per-mon value
-  -- (lib/gb_friendship.lua; Yellow's starter Pikachu uses the game's own happiness byte),
+  -- (lib/gb_friendship.lua; Yellow's partner uses the game's own happiness byte),
   -- served through EnginePatch.friendshipOf / setFriendship, raised slowly by walking.
   local gbFriendship
   if EnginePatch.setFriendshipStore and not (EnginePatch.realFriendship and EnginePatch.realFriendship()) then
     gbFriendship = GbFriendship.new(mod, function()
       local a = EnginePatch.adapter and EnginePatch.adapter()
       return a and a.save and a.save()
-    end)
+    end, function(save, mon) return EnginePatch.isYellowPartner(save, mon) end)
     EnginePatch.setFriendshipStore(gbFriendship)
   end
 

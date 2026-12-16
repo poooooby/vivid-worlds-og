@@ -4,6 +4,14 @@ Vivid Worlds: OG starts from Wilds of Hoenn's code (its Game Boy port) with piec
 Kanto Revival; `docs/PROVENANCE.md` records where each part comes from. Its history begins
 here.
 
+## Unreleased
+
+### Fixed
+
+- **Yellow's partner follows the game:** the partner's own talk and its happiness now go to the
+  Pokémon the game counts as your partner: your starter Pikachu, or the partner another mod
+  picks (Pokémon Pink's Clefairy). A traded Pikachu no longer shares your starter's happiness.
+
 ## 1.3.1 — 2026-12-10
 
 ### Changed

@@ -65,6 +65,22 @@ eq(store.steps, steps0, "walking gains are the engine's own for Yellow's Pikachu
 gameSave.pikachuHappiness = nil
 eq(store:valueOf(pika), 70, "a Pikachu outside Yellow is an ordinary mon (seeds 70)")
 
+-- the engine's partner test (EnginePatch.isYellowPartner): the starter by OT, or the species
+-- a mod picked through `partner.species` (a Clefairy partner in Pokemon Pink)
+saved = {}
+local yellowSave = { pikachuHappiness = 200 }
+local partnerOf = function(save, m) return save == yellowSave and m.species == "CLEFAIRY" and m.otId == 7 end
+local pink = GbFriendship.new(mod, function() return yellowSave end, partnerOf)
+local clefairy = { species = "CLEFAIRY", otId = 7, dvs = { attack = 2, defense = 2, speed = 2, special = 2 } }
+local tradedPika = { species = "PIKACHU", otId = 9, dvs = { attack = 3, defense = 3, speed = 3, special = 3 } }
+eq(pink:valueOf(clefairy), 200, "the partner a mod picked reads the game's happiness byte")
+pink:set(clefairy, 210)
+eq(yellowSave.pikachuHappiness, 210, "...and writes it back")
+eq(pink:valueOf(tradedPika), 70, "a Pikachu that is not the partner keeps its own value")
+eq(yellowSave.pikachuHappiness, 210, "...and never touches the partner's byte")
+local broken = GbFriendship.new(mod, function() return yellowSave end, function() error("boom") end)
+eq(broken:valueOf(clefairy), 70, "a failing partner test falls back to the mod's own value")
+
 print("")
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")

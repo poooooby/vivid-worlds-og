@@ -818,6 +818,32 @@ eq(EP.isCaught("PIDGEY"), true, "owned in the Pokedex")
 eq(EP.isCaught("RATTATA"), false, "not owned")
 eq(EP.shinyDvs({ attack = 10, defense = 10, speed = 10, special = 10 }), false, "Gen 1 has no shinies")
 
+-- Yellow's partner: the engine's own test (the partner species, Pikachu unless a mod picks
+-- another through `partner.species`, with the player's OT)
+do
+  local pSave = { player = { id = 7 } }
+  local starter = { species = "PIKACHU", otId = 7 }
+  local traded = { species = "PIKACHU", otId = 9 }
+  local clefairy = { species = "CLEFAIRY", otId = 7 }
+  eq(EP.isYellowPartner(pSave, starter), false, "Red / Blue: no partner")
+  isYellow = true
+  local Pika = fake["src.world.PikachuFollower"] -- the engine_patch loader keeps this table
+  local had = Pika.isStarterPikachu
+  Pika.isStarterPikachu = nil
+  eq(EP.isYellowPartner(pSave, traded), true, "an engine without isStarterPikachu: any Pikachu")
+  local partner = "PIKACHU"
+  Pika.isStarterPikachu = function(save, mon) return mon.species == partner and mon.otId == save.player.id end
+  eq(EP.isYellowPartner(pSave, starter), true, "Yellow: the starter Pikachu")
+  eq(EP.isYellowPartner(pSave, traded), false, "...not a traded Pikachu")
+  partner = "CLEFAIRY"
+  eq(EP.isYellowPartner(pSave, clefairy), true, "...the species a mod picked (partner.species)")
+  eq(EP.isYellowPartner(pSave, starter), false, "...and then no longer Pikachu")
+  Pika.isStarterPikachu = function() error("boom") end
+  eq(EP.isYellowPartner(pSave, starter), true, "a failing engine test falls back to the species")
+  Pika.isStarterPikachu = had
+  isYellow = false
+end
+
 -- the follower's sprite: ours drawn, everything else from the engine's own sprite
 local base = { def = { image = "pika.png" } }
 local npc = { pikachuFollower = true, sprite = base }

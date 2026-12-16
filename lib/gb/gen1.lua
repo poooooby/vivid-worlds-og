@@ -640,15 +640,29 @@ function Gen1.canStartInteraction(ow)
   return p ~= nil and not p.moving and not p.inputLocked
 end
 
---- Yellow's own Pikachu talk (happiness faces) answers when the companion IS the starter
---- Pikachu: the A press passes through to the engine untouched.
-function Gen1.nativeTalk(ow)
+--- Is `mon` Yellow's partner, the starter the game keeps a happiness byte and its own talk
+--- for? The engine's test (PikachuFollower.isStarterPikachu: the partner species with the
+--- player's OT; the species is Pikachu unless a mod picks another through `partner.species`).
+--- An engine without that test: any Pikachu. False off Yellow.
+function Gen1.isYellowPartner(save, mon)
+  if type(mon) ~= "table" then return false end
   local GV = load("src.core.GameVersion")
   local okY, yellow = pcall(GV and GV.isYellow)
   if not (okY and yellow) then return false end
+  local Pika = load("src.world.PikachuFollower")
+  if type(save) == "table" and Pika and Pika.isStarterPikachu then
+    local ok, yes = pcall(Pika.isStarterPikachu, save, mon)
+    if ok then return yes == true end
+  end
+  return mon.species == "PIKACHU"
+end
+
+--- Yellow's own partner talk (happiness faces) answers when the companion IS that partner:
+--- the A press passes through to the engine untouched.
+function Gen1.nativeTalk(ow)
   local save = Gen1.save()
   local lead = save and save.party and save.party[1]
-  if not (lead and lead.species == "PIKACHU") then return false end
+  if not Gen1.isYellowPartner(save, lead) then return false end
   local p = ow and ow.player
   local DELTA = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
   local d = p and DELTA[p.facing]
