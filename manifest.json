@@ -11,8 +11,8 @@
   "priority": 80,
   "dependencies": [],
   "optional_dependencies": [
-    "modern_spawns",
-    "national_dex"
+    "modern_spawns#poooooby/g1r_modern_spawns",
+    "national_dex_gen3#poooooby/national_dex_gen3"
   ],
   "conflicts": [
     "wilds_of_kanto_gen3",
