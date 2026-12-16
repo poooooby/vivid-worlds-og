@@ -48,6 +48,8 @@ eq(s:resolveImage().path, s.def.image, "resolveImage loads that asset")
 check(sheets:spriteFor(r, false) == s, "one sprite per art")
 local l = sheets:spriteFor(r, true)
 check(l ~= s and l.def.trueColor == false, "the luminance sheet is its own, not true colour")
+eq(l.image and l.image.path, l.def.image, "...with its sheet as `image` (a pipeline colours it from the palette)")
+eq(s.image, nil, "a true-colour sheet has no `image` (pipelines take resolveImage)")
 r.silhouette = true
 check(sheets:spriteFor(r, false) ~= s, "a silhouette is its own sheet")
 eq(sheets:spriteFor({ shiny = false }, false), nil, "no art key, no sprite")

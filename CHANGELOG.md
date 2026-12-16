@@ -4,6 +4,15 @@ Vivid Worlds: OG starts from Wilds of Hoenn's code (its Game Boy port) with piec
 Kanto Revival; `docs/PROVENANCE.md` records where each part comes from. Its history begins
 here.
 
+## Unreleased
+
+### Fixed
+
+- **Works with SuperVoxel69:** in its 3D world your partner and the wild Pokémon now keep their
+  Species Sizes (they were drawn too big). On Red, Blue and Yellow with a classic palette, your
+  partner showed up as a giant copy of the player's sprite and the wild Pokémon came out grey:
+  both are now coloured from the map's palette like every other sprite.
+
 ## 1.3.2 — 2026-12-16
 
 ### Fixed

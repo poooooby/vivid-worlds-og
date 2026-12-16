@@ -1270,7 +1270,9 @@ end
 -- ... what a render pipeline mod reads to texture its own geometry) comes from the npc's
 -- own engine sprite, kept as `base`: a 3D pipeline then shows the vanilla follower.
 local followerSprites = setmetatable({}, { __mode = "k" })
-local VOXEL_KEYS = { def = true, resolveImage = true }
+-- `image` too: a pipeline that colours a sprite's indexed `image` (SuperVoxel69) must get our
+-- sheet's (nil for a true-colour one: it then calls resolveImage), never the engine sprite's
+local VOXEL_KEYS = { def = true, resolveImage = true, image = true }
 local SPRITE_META = { __index = function(s, k)
   if VOXEL_KEYS[k] and EngineGb._pipeline then
     local a = A()

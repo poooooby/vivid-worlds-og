@@ -186,6 +186,14 @@ function VoxelSheets:spriteFor(r, luma)
     def = def, frameWidth = cell, frameHeight = cell, anchorX = cell / 2, anchorY = cell,
     resolveImage = function() return Assets.image(path) end,
   }
+  -- a luma sheet is a vanilla-style indexed sprite: `image` is what a pipeline colours from
+  -- the map's palette (SuperVoxel69's TerrainAtlas.forSprite reads it; without it the grey
+  -- sheet is drawn as is). Read on access: Assets keeps the live Image.
+  if luma then
+    setmetatable(sprite, { __index = function(_, k)
+      if k == "image" then return Assets.image(path) end
+    end })
+  end
   self.sprites[spriteKey] = sprite
   return sprite
 end

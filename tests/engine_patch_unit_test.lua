@@ -408,7 +408,7 @@ eq(#ow.entities, 1, "...and the proxies are gone anyway")
 drawn.pipeline = "voxel"
 OverworldState.drawWorld(ow)
 eq(#drawn.during, 1, "a render pipeline mod, no voxel sheets: no proxies")
-local vsprite = { def = { image = "v.png" } }
+local vsprite = { def = { image = "v.png" }, image = "v-indexed" }
 EP.voxelSheets = { spriteFor = function(_, r, luma) drawn.luma = luma return r and vsprite or nil end }
 OverworldState.drawWorld(ow)
 eq(#drawn.during, 2, "with voxel sheets: the renderer-drawn actor goes in (not the custom drawing)")
@@ -845,7 +845,7 @@ do
 end
 
 -- the follower's sprite: ours drawn, everything else from the engine's own sprite
-local base = { def = { image = "pika.png" } }
+local base = { def = { image = "pika.png" }, image = "engine-indexed-image" }
 local npc = { pikachuFollower = true, sprite = base }
 ow.npcs = { npc }
 eq(EP.followerCurrent(), npc, "the engine's follower npc")
@@ -862,6 +862,7 @@ s:draw(player.px, player.py, 0, 0, "down", 0)
 eq(rdraws, 1, "...but not while it stands inside the player (a fresh map)")
 EP._pipeline = true
 eq(s.def, vsprite.def, "in a pipeline the follower's def is its voxel sheet's")
+eq(s.image, vsprite.image, "...and its `image` too (never the engine sprite's, a palette pipeline would colour that)")
 local blankSprite = { def = { image = "blank.png" } }
 EP.voxelSheets.blank = function() return blankSprite end
 renderer.recall = 0.3
@@ -871,6 +872,7 @@ eq(s.def, vsprite.def, "...coming out (recall 0.5 and up): its sheet again")
 renderer.recall = nil
 EP._pipeline = false
 eq(s.def and s.def.image, "pika.png", "...outside one, the engine sprite's again")
+eq(s.image, "engine-indexed-image", "...its image too")
 eq(EP.followerSprite(nil, npc), base, "no renderer: the npc gets its own sprite back")
 
 -- an action scene (Play's chase) in a 3D world: the follower stands where the scene has it
