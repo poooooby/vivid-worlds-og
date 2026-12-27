@@ -179,6 +179,26 @@ end
 -- screen offset of the map (camera included). Crystal draws a sprite standing in grass
 -- in two halves around the grass ("bottom", grass over the feet, "top"): ours is drawn
 -- whole on the "bottom" call so the grass goes over its feet, nothing on "top".
+--- Species Sizes inside a render pipeline that draws people through the engine's own
+--- drawPeople (Papermon's Crystal 3D: it stands each drawn person up as a billboard). There
+--- WoobleView does not size our sheets, so the art is drawn at its Species Sizes size
+--- (HdField.sizeOfPath, what WoobleView draws it at on the flat field) about its feet.
+--- 1 outside such a draw (EngineGb._inPipeline: only for the length of World:drawPipeline,
+--- so the battle transition's own drawPeople call is never scaled twice).
+function EngineGb.pipelineScale(r)
+  if not (EngineGb._inPipeline and type(r) == "table" and r.imagePath) then return 1 end
+  local ok, path = pcall(r.imagePath, r)
+  local k = ok and path and HdField.sizeOfPath(path) or 1
+  return (type(k) == "number" and k > 0) and k or 1
+end
+
+-- scales the current transform by `k` about (fx, fy)
+local function scaleAbout(G, k, fx, fy)
+  G.translate(fx, fy)
+  G.scale(k, k)
+  G.translate(-fx, -fy)
+end
+
 local function drawGen2(p, ox, oy, s, oamRow)
   local a = p.actor
   if not a or oamRow == "top" then return end
@@ -186,6 +206,8 @@ local function drawGen2(p, ox, oy, s, oamRow)
   G.push()
   G.translate(ox or 0, oy or 0)
   G.scale(s or 1, s or 1)
+  local k = a.renderer and EngineGb.pipelineScale(a.renderer) or 1
+  if k ~= 1 then scaleAbout(G, k, (a.x or 0) + CELL / 2, (a.y or 0) + CELL - GbColor.FOOT_LIFT) end
   local ok, err = pcall(drawActor, a, 0, GbColor.FOOT_LIFT)
   G.pop()
   if not ok then error(err, 0) end
@@ -567,6 +589,11 @@ function EngineGb.install(hooks, log)
   -- the flat path only.
   local pipe = a.PIPELINE
   local PipeMod = pipe and loadModule(pipe.mod)
+  local function endPipeline(ok, ...)
+    EngineGb._inPipeline = false
+    if not ok then error((...), 0) end
+    return ...
+  end
   if PipeMod and type(PipeMod[pipe.field]) == "function" then
     originals.pipeline = PipeMod[pipe.field]
     PipeMod[pipe.field] = function(world, ...)
@@ -575,7 +602,8 @@ function EngineGb.install(hooks, log)
       lists[1], lists[2] = nil, nil
       if type(world.npcs) == "table" then lists[#lists + 1] = world.npcs end
       if type(world.entities) == "table" and world.entities ~= world.npcs then lists[#lists + 1] = world.entities end
-      return withProxies(lists, true, originals.pipeline, world, ...)
+      EngineGb._inPipeline = true
+      return endPipeline(pcall(withProxies, lists, true, originals.pipeline, world, ...))
     end
   end
 
@@ -1296,7 +1324,15 @@ local function spriteDraw(s, px, py, camX, camY, facing, phase, _flip, _a, _b, _
   if gen == 2 then
     -- Gen 2's NPC:draw has already translated / scaled; Crystal's grass split as for a proxy
     if oamRow == "top" then return end
-    return r:draw(px, py, camX or 0, (camY or 0) + GbColor.FOOT_LIFT, facing, phase or 0, false)
+    local k = EngineGb.pipelineScale(r)
+    if k == 1 then return r:draw(px, py, camX or 0, (camY or 0) + GbColor.FOOT_LIFT, facing, phase or 0, false) end
+    local G = love.graphics
+    G.push()
+    scaleAbout(G, k, (px or 0) - (camX or 0) + CELL / 2, (py or 0) - (camY or 0) - GbColor.FOOT_LIFT + CELL)
+    local ok, err = pcall(r.draw, r, px, py, camX or 0, (camY or 0) + GbColor.FOOT_LIFT, facing, phase or 0, false)
+    G.pop()
+    if not ok then error(err, 0) end
+    return
   end
   local paletteFx = loadModule("src.render.PaletteFX")
   local mode = GbColor.mode(1, paletteFx)

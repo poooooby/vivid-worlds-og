@@ -911,6 +911,23 @@ do
   EP.voxelSheets = sheetsBefore
 end
 
+-- Species Sizes inside a pipeline that draws people through the engine (Papermon's Crystal 3D):
+-- only for the length of World:drawPipeline, at the size WoobleView draws it on the flat field
+do
+  local HdField = V1.require("hd_field")
+  local path = "assets/wilds_generated/true_size18/hgss/248-normal.png"
+  local r = { imagePath = function() return path end }
+  local want = HdField.sizeOfPath(path)
+  check(want ~= 1, "(Tyranitar has a Species Sizes factor)")
+  EP._inPipeline = false
+  eq(EP.pipelineScale(r), 1, "pipelineScale: 1 outside a pipeline draw (WoobleView sizes the flat field)")
+  EP._inPipeline = true
+  eq(EP.pipelineScale(r), want, "...inside one, the art's Species Sizes size")
+  eq(EP.pipelineScale({}), 1, "...a renderer with no sheet path: 1")
+  eq(EP.pipelineScale({ imagePath = function() error("boom") end }), 1, "...an erroring one: 1")
+  EP._inPipeline = false
+end
+
 EP.uninstall()
 eq(OverworldState.drawWorld ~= nil and EP._installed, false, "uninstall restores the engine")
 

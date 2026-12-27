@@ -4,6 +4,14 @@ Vivid Worlds: OG starts from Wilds of Hoenn's code (its Game Boy port) with piec
 Kanto Revival; `docs/PROVENANCE.md` records where each part comes from. Its history begins
 here.
 
+## Unreleased
+
+### Fixed
+
+- **Species Sizes in Papermon's 3D (Gold, Silver, Crystal):** your partner and the wild Pokémon
+  now keep their Species Sizes there. Before, they were drawn at the art's own size, and the
+  right size only flashed up for a moment as a battle began.
+
 ## 1.3.3 — 2026-12-16
 
 ### Fixed
