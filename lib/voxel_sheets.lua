@@ -101,13 +101,8 @@ local function bake(r, cell, luma, poses, b)
   if not okDraw then error(err, 0) end
   local data = canvas:newImageData()
   canvas:release()
-  if luma then
-    data:mapPixel(function(_, _, cr, cg, cb, ca)
-      if ca <= 0 then return 0, 0, 0, 0 end
-      local s = GbColor.shadeOf(cr, cg, cb)
-      return s, s, s, ca
-    end)
-  end
+  -- the engine's sheet greys by the art's own cut points (as the flat field draws it)
+  if luma then GbColor.bakeIndex(data) end
   return data
 end
 

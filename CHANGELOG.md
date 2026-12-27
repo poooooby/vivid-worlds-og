@@ -4,6 +4,19 @@ Vivid Worlds: OG starts from Wilds of Hoenn's code (its Game Boy port) with piec
 Kanto Revival; `docs/PROVENANCE.md` records where each part comes from. Its history begins
 here.
 
+## Unreleased
+
+### Fixed
+
+- **Colours in every palette:** your partner and the wild Pokémon now wear the same colours as
+  the people around them in every COLORS setting, not only ADVANCED. On Red, Blue and Yellow
+  they came out a shade off in the Super Game Boy, OG, inverted and CLASSIC palettes, and in
+  OG RED / OG BLUE they took the map's red or blue instead of the green or pink every character
+  wears. On Gold, Silver and Crystal they stayed in full colour in DMG and looked muddy in
+  CLASSIC; they now use those palettes' shades too. Each Pokémon's art is shaded on its own
+  (an outline, a body and highlights, like a Game Boy sprite), so dark Pokémon no longer turn
+  into flat blobs.
+
 ## 1.3.4 — 2026-12-27
 
 ### Fixed

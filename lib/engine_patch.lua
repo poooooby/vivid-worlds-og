@@ -170,7 +170,7 @@ local function drawGen1(p, camX, camY)
   local a = p.actor
   if not a then return end
   local x, y = (a.x or 0) - camX, (a.y or 0) - camY
-  GbColor.draw(p.colorMode, p.paletteFx, drawActor,
+  GbColor.draw(p.colorCtx, drawActor,
     math.floor(x + CELL / 2 - MARK_W / 2), math.floor(y - MARK_UP), MARK_W, MARK_H,
     a, camX, camY + GbColor.FOOT_LIFT)
 end
@@ -208,13 +208,24 @@ local function drawGen2(p, ox, oy, s, oamRow)
   G.scale(s or 1, s or 1)
   local k = a.renderer and EngineGb.pipelineScale(a.renderer) or 1
   if k ~= 1 then scaleAbout(G, k, (a.x or 0) + CELL / 2, (a.y or 0) + CELL - GbColor.FOOT_LIFT) end
-  local ok, err = pcall(drawActor, a, 0, GbColor.FOOT_LIFT)
+  local ok, err = pcall(GbColor.draw, p.colorCtx, drawActor, 0, 0, 0, 0, a, 0, GbColor.FOOT_LIFT)
   G.pop()
   if not ok then error(err, 0) end
 end
 
 local pool = {}
 local scratch = {}
+-- how this frame's proxies are coloured (GbColor.context, refilled each frame)
+local colorCtx = {}
+local followerCtx = {}
+
+-- the colour context for a generation right now, refilled into `out`
+local function colorContext(gen, out)
+  local paletteFx = gen == 1 and loadModule("src.render.PaletteFX") or nil
+  local gbcPalette = gen == 2 and loadModule("src.render.GbcPalette") or nil
+  return GbColor.context(gen, paletteFx, gbcPalette, out)
+end
+EngineGb.colorContext = colorContext
 -- while a render pipeline draws the world: this frame's code-drawn effects (emotes, sparkles,
 -- bars, hit FX ...), which get no proxy; drawn by the frame's ctx.drawFx instead (below)
 local fxActors, fxCamX, fxCamY = {}, 0, 0
@@ -297,15 +308,17 @@ local function buildProxies(world, hooks, pipeline)
   fxCamX, fxCamY = camX or 0, camY or 0
   hooks.collectActors(actors, camX or 0, camY or 0)
   local gen = a.generation
-  local paletteFx = gen == 1 and loadModule("src.render.PaletteFX") or nil
-  local mode = GbColor.mode(gen, paletteFx)
-  -- the grey art the palette pass colours stays on the field canvas: WoobleView leaves it be
+  local ctx = colorContext(gen, colorCtx)
+  local mode = ctx.mode
+  -- art drawn in the palette's own colours stays on the field canvas: WoobleView leaves it be
   HdField.setPlain(mode == "luma")
+  -- a 3D pipeline colours an indexed sheet itself on Gen 1; Gen 2's are shown in colour
+  local voxelMode = gen == 1 and mode or "raw"
   local map = world and world.map
   local n = 0
   for i = 1, #actors do
     local act = actors[i]
-    local sprite = pipeline and not act.draw and voxelSprite(act.renderer, mode) or nil
+    local sprite = pipeline and not act.draw and voxelSprite(act.renderer, voxelMode) or nil
     if pipeline and not sprite then
       if act.draw then fxActors[#fxActors + 1] = act end
       goto continue
@@ -322,7 +335,7 @@ local function buildProxies(world, hooks, pipeline)
     p.surfing = r ~= nil and (r.swimming == true or (r.presentation ~= nil and r.presentation ~= "land"))
     p.actor = act
     p.draw = gen == 1 and drawGen1 or drawGen2
-    p.colorMode, p.paletteFx = mode, paletteFx
+    p.colorCtx = ctx
     p.px = act.x or 0
     -- the engines sort by py: the actor's own sort point
     p.py = act.sortY or act.y or 0
@@ -1304,7 +1317,7 @@ local VOXEL_KEYS = { def = true, resolveImage = true, image = true }
 local SPRITE_META = { __index = function(s, k)
   if VOXEL_KEYS[k] and EngineGb._pipeline then
     local a = A()
-    local mode = a and GbColor.mode(a.generation, a.generation == 1 and loadModule("src.render.PaletteFX") or nil)
+    local mode = a and a.generation == 1 and GbColor.mode(1, loadModule("src.render.PaletteFX")) or "raw"
     local vs = voxelSprite(rawget(s, "renderer"), mode)
     if vs then return vs[k] end
   end
@@ -1321,23 +1334,26 @@ local function spriteDraw(s, px, py, camX, camY, facing, phase, _flip, _a, _b, _
   if pl and pl.px == px and pl.py == py then return end
   local a = A()
   local gen = a and a.generation or 2
+  local ctx = colorContext(gen, followerCtx)
   if gen == 2 then
     -- Gen 2's NPC:draw has already translated / scaled; Crystal's grass split as for a proxy
     if oamRow == "top" then return end
     local k = EngineGb.pipelineScale(r)
-    if k == 1 then return r:draw(px, py, camX or 0, (camY or 0) + GbColor.FOOT_LIFT, facing, phase or 0, false) end
+    if k == 1 then
+      return GbColor.draw(ctx, r.draw, 0, 0, 0, 0, r, px, py, camX or 0, (camY or 0) + GbColor.FOOT_LIFT,
+        facing, phase or 0, false)
+    end
     local G = love.graphics
     G.push()
     scaleAbout(G, k, (px or 0) - (camX or 0) + CELL / 2, (py or 0) - (camY or 0) - GbColor.FOOT_LIFT + CELL)
-    local ok, err = pcall(r.draw, r, px, py, camX or 0, (camY or 0) + GbColor.FOOT_LIFT, facing, phase or 0, false)
+    local ok, err = pcall(GbColor.draw, ctx, r.draw, 0, 0, 0, 0, r, px, py, camX or 0,
+      (camY or 0) + GbColor.FOOT_LIFT, facing, phase or 0, false)
     G.pop()
     if not ok then error(err, 0) end
     return
   end
-  local paletteFx = loadModule("src.render.PaletteFX")
-  local mode = GbColor.mode(1, paletteFx)
   local x, y = (px or 0) - (camX or 0), (py or 0) - (camY or 0)
-  GbColor.draw(mode, paletteFx, r.draw, math.floor(x + CELL / 2 - MARK_W / 2), math.floor(y - MARK_UP),
+  GbColor.draw(ctx, r.draw, math.floor(x + CELL / 2 - MARK_W / 2), math.floor(y - MARK_UP),
     MARK_W, MARK_H, r, px, py, camX, (camY or 0) + GbColor.FOOT_LIFT, facing, phase or 0, false)
 end
 

@@ -30,6 +30,7 @@ local SpriteAtlas = V.require("sprite_atlas")
 local Config = V.require("config")
 local RecallMath = V.require("recall_math")
 local HdField = V.require("hd_field")
+local GbColor = V.require("gb_color")
 
 local ActorRenderer = {}
 ActorRenderer.__index = ActorRenderer
@@ -185,6 +186,8 @@ function ActorRenderer.approach(cur, target, maxStep)
 end
 
 local imageCache = setmetatable({}, { __mode = "v" })
+-- image -> { mod, path } of a sheet loadImage loaded (ActorRenderer.gbIndex reads its pixels)
+local imageSource = setmetatable({}, { __mode = "k" })
 local quadCache = {} -- [path] = { [frameIndex] = quad }
 
 --- A repo checkout (or any build before the atlas is generated) keeps the
@@ -212,6 +215,7 @@ local function loadImage(mod, path)
   end
   if img then
     imageCache[path] = img
+    imageSource[img] = { mod = mod, path = path }
     -- drawn at window resolution by gen3-hd-sprites when it is installed (lib/hd_field.lua);
     -- an HGSS land sheet sized about its real feet (the frame's empty rows under them left out)
     local pivot
@@ -226,6 +230,32 @@ local function loadImage(mod, path)
 end
 
 ActorRenderer.loadImage = loadImage -- shared with lib/pmd_renderer.lua
+
+-- image -> its baked Game Boy shades | false (unreadable: never tried again)
+local gbIndexCache = setmetatable({}, { __mode = "k" })
+
+--- A sheet of our art baked into the engine's DMG sheet shades (lib/gb_color.lua bakeIndex,
+--- its own cut points), for a Gen 1 / Gen 2 palette mode: { image, data } or nil for an
+--- image loadImage did not load (an emote, a canvas) or whose pixels cannot be read. Baked
+--- once per sheet, the first time one of its frames is drawn in such a mode.
+function ActorRenderer.gbIndex(img)
+  local hit = gbIndexCache[img]
+  if hit ~= nil then return hit or nil end
+  gbIndexCache[img] = false
+  local src = imageSource[img]
+  if not (src and love and love.graphics and love.graphics.newImage) then return nil end
+  local data = ActorRenderer.sheetData(src.mod, src.path)
+  if not data then return nil end
+  local okB = pcall(GbColor.bakeIndex, data)
+  if not okB then return nil end
+  local okI, baked = pcall(love.graphics.newImage, data)
+  if not (okI and baked) then return nil end
+  pcall(baked.setFilter, baked, "nearest", "nearest")
+  local rec = { image = baked, data = data }
+  gbIndexCache[img] = rec
+  return rec
+end
+GbColor.indexSource = ActorRenderer.gbIndex
 
 -- `rows` (optional): only the frame's top `rows` rows
 local function quadFor(path, image, frameIndex, frameCount, rows)
