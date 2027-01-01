@@ -28,7 +28,7 @@ Emerald forms get (`domed_cut`), at each species' HGSS waterline (swimming or ho
 for species HGSS draws swimming or hovering. So run it after `copy_wilds_assets.py` and
 `import_gsc_extras.py`.
 
-`scripts/bootstrap.sh` links this repo into `../gen1recomp/mods/vivid_worlds_og`. That makes it
+`scripts/bootstrap.sh` links this repo into `../../gen1recomp/mods/vivid_worlds_og`. That makes it
 show up (enabled) in that install's Mod Manager, so only run it against a test checkout of the
 engine, not one you play on.
 
@@ -56,7 +56,7 @@ The map's own Pokémon (`lib/static_mons.lua`): `tests/drivers/p7_static.lua` (`
 pre-create `<shots>/<version>-static`) warps next to Mewtwo, Zapdos, Snorlax ... / Lugia, the red
 Gyarados, the big Snorlax, the beasts ..., checks each wears our art for its species, and takes a
 screenshot. `tests/static_mons_unit_test.lua` also classifies every object of the six games' map
-data when `../gen1recomp` is present.
+data when `../../gen1recomp` is present.
 
 A partner in its ball is still the engine's follower walking behind the player, drawn as
 nothing: `tests/drivers/p8_follower_off.lua` (`gold` / `crystal`) walks Route 29's grass with the

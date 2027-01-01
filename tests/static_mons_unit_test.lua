@@ -1,6 +1,6 @@
 -- Run: lua tests/static_mons_unit_test.lua
 -- lib/static_mons.lua: which map objects are Pokemon (and which species), by hand-made facts
--- and over every map object of the six games' real data (../gen1recomp, skipped when absent),
+-- and over every map object of the six games' real data (../../gen1recomp, skipped when absent),
 -- and the runtime swap of an npc's sprite.
 package.path = "./?.lua;./?/init.lua;" .. package.path
 
@@ -177,7 +177,7 @@ sm:restoreAll()
 eq(snorlax.drawBig, nil, "...and its own draw back after")
 
 -- ---------------------------------------------------------------- the real games' data
-local root = "../gen1recomp"
+local root = "../../gen1recomp"
 local function loadData(path)
   local f = io.open(path, "rb")
   if not f then return nil end
@@ -188,7 +188,7 @@ local function loadData(path)
 end
 local probe = io.open(root .. "/red/data/generated/maps.lua", "rb")
 if not probe then
-  print("skip the real-data checks (no ../gen1recomp)")
+  print("skip the real-data checks (no ../../gen1recomp)")
 else
   probe:close()
   local EXPECT = {

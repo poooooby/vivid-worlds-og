@@ -4,7 +4,7 @@
 --
 -- Run from inside a gen1recomp checkout with this mod linked at mods/vivid_worlds_og
 -- (scripts/bootstrap.sh), with luajit:
---   cd ../gen1recomp
+--   cd ../../gen1recomp
 --   luajit mods/vivid_worlds_og/tests/modkit_boot_test.lua
 --
 -- The modkit fixture dataset (tests/modkit/fixtures.lua) carries no extracted ROM data, so

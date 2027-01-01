@@ -1,6 +1,6 @@
 -- Gold / Silver / Crystal's roaming beasts as visible spawns (lib/gb/roamers.lua).
 -- Part 1: the module against a fake engine. Part 2: parity with the REAL engine's
--- Roamers.checkEncounter (../gen1recomp, skipped when absent).
+-- Roamers.checkEncounter (../../gen1recomp, skipped when absent).
 -- Run: lua tests/roamers_unit_test.lua
 package.path = "./?.lua;./?/init.lua;" .. package.path
 
@@ -116,10 +116,10 @@ end
 
 -- ------------------------------------------------------------ Part 2: the real engine module
 do
-  local path = "../gen1recomp/src/core/gen2/Roamers.lua"
+  local path = "../../gen1recomp/src/core/gen2/Roamers.lua"
   local f = io.open(path, "rb")
   if not f then
-    print("skip the real-engine Roamers checks (no ../gen1recomp)")
+    print("skip the real-engine Roamers checks (no ../../gen1recomp)")
   else
     f:close()
     package.loaded["src.battle.gen2.Mon"] = { new = function() return nil end }
