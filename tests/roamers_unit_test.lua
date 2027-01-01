@@ -1,6 +1,6 @@
 -- Gold / Silver / Crystal's roaming beasts as visible spawns (lib/gb/roamers.lua).
 -- Part 1: the module against a fake engine. Part 2: parity with the REAL engine's
--- Roamers.checkEncounter (../../gen1recomp, skipped when absent).
+-- Roamers.checkEncounter (../../gen1recomp with Crystal imported, skipped when absent).
 -- Run: lua tests/roamers_unit_test.lua
 package.path = "./?.lua;./?/init.lua;" .. package.path
 
@@ -117,19 +117,23 @@ end
 -- ------------------------------------------------------------ Part 2: the real engine module
 do
   local path = "../../gen1recomp/src/core/gen2/Roamers.lua"
+  -- (the roster is the cart's own, out of an imported Crystal)
   local f = io.open(path, "rb")
-  if not f then
-    print("skip the real-engine Roamers checks (no ../../gen1recomp)")
+  local cart = loadfile("../../gen1recomp/crystal/data/generated/encounters.lua")
+  if f then f:close() end
+  if not (f and cart) then
+    print("skip the real-engine Roamers checks (no ../../gen1recomp with Crystal imported)")
   else
-    f:close()
     package.loaded["src.battle.gen2.Mon"] = { new = function() return nil end }
+    local flags = loadfile("../../gen1recomp/src/core/gen2/EngineFlags.lua") -- (it requires nothing itself)
+    package.loaded["src.core.gen2.EngineFlags"] = flags and flags() or nil
     package.loaded["src.mods.Runtime"] = { wants = function() return false end, emit = function() end }
     package.loaded["src.core.GameVersion"] = { get = function() return "crystal" end,
       generation = function() return 2 end, isGold = function() return false end,
       isCrystal = function() return true end, engine = function() return "crystal" end }
     local Real = assert(loadfile(path))()
     local save = {}
-    Real.init(save, {})
+    Real.init(save, { encounters = cart() })
     check(type(save.roamers) == "table" and #save.roamers >= 2, "the real InitRoamMons roster")
     -- same byte, same answer, for every byte: the spawn roll IS the step roll
     for _, mapId in ipairs({ save.roamers[1].map, save.roamers[2].map, "ROUTE_29" }) do
@@ -145,6 +149,7 @@ do
     eq(Real.checkEncounter(save, save.roamers[1].map, false, fixed(1)), nil, "the real checkEncounter gated shut")
     undo()
     check(Real.checkEncounter(save, save.roamers[1].map, false, fixed(1)) ~= nil, "...and vanilla again")
+    package.loaded["src.core.gen2.EngineFlags"] = nil
     package.loaded["src.battle.gen2.Mon"] = nil
     package.loaded["src.mods.Runtime"] = nil
     package.loaded["src.core.GameVersion"] = nil
