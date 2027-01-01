@@ -1289,6 +1289,23 @@ function EngineGb.followerCurrent()
   return a.follower(EngineGb._world)
 end
 
+--- Take followers of an earlier moment (`seen`, a set of npc records) off the field's draw
+--- list, all but `current`. Returns how many went.
+function EngineGb.dropOldFollowers(seen, current)
+  local w = EngineGb._world
+  local list = type(w) == "table" and w.entities
+  local dropped = 0
+  if type(list) ~= "table" then return dropped end
+  for i = #list, 1, -1 do
+    local e = list[i]
+    if e ~= current and seen[e] then
+      table.remove(list, i)
+      dropped = dropped + 1
+    end
+  end
+  return dropped
+end
+
 --- The map's people (Gen 1 OverworldController.npcs, Gen 2 World.npcs), for
 --- lib/static_mons.lua. nil before the field's first frame.
 function EngineGb.mapNpcs()

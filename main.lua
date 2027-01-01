@@ -11,6 +11,7 @@
 --   lib/encounter_source.lua- per-map eligible cells + the map's wild tables
 --   lib/behavior.lua        - Idle / Roam movement; lib/wild_reactions.lua the reactions
 --   lib/spawn_manager.lua   - entity lifecycle (the mod's core state)
+--   lib/vacancies.lua       - patches waiting for a new wild Pokemon
 --   lib/battle_trigger.lua  - player-bump -> the engine's wild battle, same mon
 --   lib/follower_adapter.lua- the partner's sprite on the engine's follower
 --   lib/follower_interaction.lua - face the partner + A: Pet / Play / Talk, with emotes
@@ -392,7 +393,10 @@ return function(mod)
     return base
   end)
   -- the field's battle state
-  mod.events:on("battle.started", function() EnginePatch.noteBattle(true) end)
+  mod.events:on("battle.started", function()
+    EnginePatch.noteBattle(true)
+    pcall(function() followerAdapter:onBattleStarted() end)
+  end)
   mod.events:on("battle.ended", function() EnginePatch.noteBattle(false) end)
 
   -- Modern Spawns (optional): the visible spawns roll from its tables (lib/modern_spawns_bridge.lua)

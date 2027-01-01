@@ -4,6 +4,18 @@ Vivid Worlds: OG starts from Wilds of Hoenn's code (its Game Boy port) with piec
 Kanto Revival; `docs/PROVENANCE.md` records where each part comes from. Its history begins
 here.
 
+## Unreleased
+
+### Fixed
+
+- **Cleared patches fill up again:** once you beat or catch everything in a patch of grass (or a
+  stretch of water or cave floor), new wild Pokémon walk into that same patch a few seconds later.
+  Before, they could all turn up elsewhere on the map, and the patch stayed empty until you left
+  the area and came back.
+- **No second partner after Anime Realism's battles:** each battle left a still copy of your
+  partner standing where it fought, until you entered a new area. Only your own partner is there
+  now.
+
 ## 1.3.5 — 2026-12-27
 
 ### Fixed

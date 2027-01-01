@@ -192,6 +192,28 @@ function FollowerAdapter:_tickEmerge(npc)
   return true
 end
 
+--- A battle opened (main.lua's battle.started).
+function FollowerAdapter:onBattleStarted() self.afterBattle = FollowerAdapter.AFTER_BATTLE_TICKS end
+FollowerAdapter.AFTER_BATTLE_TICKS = 300
+
+-- A battle drawn on the field by another mod may take the partner off the engine's lists and
+-- put it back into the draw list alone (Anime Realism does). The engine then makes a fresh
+-- follower, and the earlier one would stand there as a still copy until the next map. So for
+-- the first field ticks after a battle, followers this adapter knew before go from the draw list.
+function FollowerAdapter:_dropCopies(npc)
+  local seen = self.seenNpcs
+  if not seen then
+    seen = setmetatable({}, { __mode = "k" })
+    self.seenNpcs = seen
+  end
+  seen[npc] = true
+  local left = self.afterBattle
+  if left and not (EnginePatch.battleActive and EnginePatch.battleActive()) then
+    if EnginePatch.dropOldFollowers then EnginePatch.dropOldFollowers(seen, npc) end
+    self.afterBattle = left > 1 and left - 1 or nil
+  end
+end
+
 function FollowerAdapter:_endEmerge(npc)
   if self.hidByUs and npc then npc.hidden = false end
   self.hidByUs, self.emerge = false, nil
@@ -655,6 +677,7 @@ function FollowerAdapter:tick()
     if self.actState then self:resetBehaviors() end
     return
   end
+  self:_dropCopies(npc)
   -- while you Pet / Play / Talk with it: the effect matching its face (lib/mood_fx.lua)
   local moodKind = self.interaction and self.interaction.moodKind and self.interaction:moodKind() or nil
   if moodKind ~= self.moodKind then

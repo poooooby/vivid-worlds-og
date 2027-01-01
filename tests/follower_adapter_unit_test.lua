@@ -1164,6 +1164,37 @@ do
   fakeEngine.generation, fakeEngine.pipelineActive, fakeEngine.isGrass = saved[1], saved[2], saved[3]
 end
 
+-- ------- another mod's battle put the earlier partner back into the draw list: no still copy
+do
+  local realNpc, realBattle, realDrop = npc, fakeEngine.battleActive, fakeEngine.dropOldFollowers
+  local fighting, asked = false, {}
+  fakeEngine.battleActive = function() return fighting end
+  fakeEngine.dropOldFollowers = function(seen, current)
+    asked[#asked + 1] = { old = seen[realNpc], now = current }
+    return 0
+  end
+  local function fresh() return { cellX = 3, cellY = 3, px = 48, py = 48, facing = "down", moving = false } end
+  local f = FollowerAdapter.new(mod)
+  realNpc = fresh()
+  local before = npc
+  npc = realNpc
+  f:tick()
+  eq(#asked, 0, "no battle: the draw list is left alone")
+  f:onBattleStarted()
+  fighting = true
+  f:tick()
+  eq(#asked, 0, "while the battle runs: left alone")
+  fighting = false
+  local after = fresh()
+  npc = after
+  f:tick()
+  eq(#asked, 1, "the battle over: earlier partners go from the draw list")
+  check(asked[1].old == true and asked[1].now == after, "...the one from before the battle, never the one now")
+  for _ = 1, FollowerAdapter.AFTER_BATTLE_TICKS do f:tick() end
+  eq(#asked, FollowerAdapter.AFTER_BATTLE_TICKS, "...and only for the first moments after it")
+  npc, fakeEngine.battleActive, fakeEngine.dropOldFollowers = before, realBattle, realDrop
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)
